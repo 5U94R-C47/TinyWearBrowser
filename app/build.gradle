@@ -1,0 +1,63 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.browser.tinywear'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId "com.browser.tinywear"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        // 仅保留手表目标 armeabi-v7a；arm64-v8a / x86 / x86_64 不打包。
+        ndk {
+            abiFilters 'armeabi-v7a'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        compose true
+        buildConfig true
+    }
+    composeOptions {
+        kotlinCompilerExtensionVersion '1.5.8'
+    }
+
+    // chromium-aw 独立内核的 pak/dat/bin 资源必须不压缩，否则原生层读取失败。
+    aaptOptions {
+        noCompress "bin", "dat", "pak"
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity-compose:1.9.0'
+    implementation 'androidx.compose.foundation:foundation:1.6.0'
+    implementation 'androidx.compose.ui:ui:1.6.0'
+    implementation 'androidx.compose.ui:ui-tooling-preview:1.6.0'
+    implementation 'androidx.compose.material:material-icons-extended:1.6.0'
+
+    implementation 'androidx.wear.compose:compose-foundation:1.5.0'
+    implementation 'androidx.wear.compose:compose-material3:1.5.0'
+    implementation 'androidx.wear.compose:compose-navigation:1.5.0'
+    implementation 'androidx.wear.compose:compose-ui-tooling:1.5.0'
+
+    // 内核选择持久化（DataStore Preferences）。
+    implementation 'androidx.datastore:datastore-preferences:1.1.7'
+
+    // ridi/chromium-aw 93.0.4577.82-1 独立可嵌入 Chromium WebView（armeabi-v7a），
+    // 进程内加载 libstandalonelibwebviewchromium.so，不替换系统 WebView Provider。
+    implementation(files("libs/chromium-aw-release.aar"))
+}
